@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Questionário - Diagnóstico de Repositórios</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+            rel="stylesheet"
+        />
+        <style>
+            .header-top {
+                background-color: #003666;
+                color: white;
+                padding: 15px;
+                border-radius: 4px 4px 0 0;
+            }
+            .passo-categoria {
+                display: none;
+            }
+            .passo-categoria.ativo {
+                display: block;
+            }
+            .btn-custom-voltar {
+                background-color: #c4c4c4;
+                color: #003666;
+                font-weight: bold;
+            }
+            .btn-custom-salvar {
+                border: 1px solid #c4c4c4;
+                color: #000;
+                font-weight: bold;
+            }
+            .btn-custom-avancar {
+                background-color: #007a8c;
+                color: white;
+                font-weight: bold;
+            }
+
+            .pergunta-condicional {
+                display: none;
+                margin-top: 15px;
+            }
+
+            /* Ajuste visual para quando o campo de texto condicional abrir (ficar colado na opção) */
+            .campo-especifique-condicional {
+                margin-top: 5px;
+                margin-bottom: 15px;
+            }
+
+            /* Força o texto das perguntas para preto absoluto */
+            .card-pergunta label {
+                color: #000000 !important;
+            }
+
+            /* Linha divisória suave entre perguntas */
+            .card-pergunta {
+                border: none !important;
+                box-shadow: none !important;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+                padding: 10px 10px 20px 10px;
+                margin-bottom: 20px;
+                transition: all 0.3s ease;
+            }
+
+            /* Remove a linha da última pergunta visível do bloco */
+            .card-pergunta:last-of-type {
+                border-bottom: none !important;
+                margin-bottom: 0;
+                padding-bottom: 0;
+            }
+
+            /* Garante que perguntas condicionais ocultas não estraguem o espaçamento */
+            .pergunta-condicional[style="display: none;"] {
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+            }
+
+            /* Deixa as bordas dos círculos (radio) e quadrados (checkbox) bem escuras */
+            .form-check-input {
+                border: 1px solid #505050 !important;
+                background-color: #ffffff;
+                cursor: pointer;
+            }
+            .form-check-input:checked {
+                background-color: #007a8c !important;
+                border-color: #007a8c !important;
+            }
+
+            .input-texto-custom {
+                border: 1px solid #505050 !important;
+                border-radius: 6px;
+                padding: 12px;
+                background-color: #ffffff;
+                color: #212529 !important;
+                transition: all 0.2s;
+            }
+
+            .input-texto-custom:focus {
+                background-color: #fff;
+                border: 2px solid #007a8c !important;
+                color: #212529 !important;
+                box-shadow: none !important;
+                outline: none;
+            }
+
+            .card-pergunta .form-check {
+                margin-bottom: 18px !important;
+            }
+
+            /* Remove o espaço exagerado na última alternativa para não distanciar demais */
+            .card-pergunta .form-check:last-child {
+                margin-bottom: 5px !important;
+            }
+        </style>
+    </head>
+    <body class="bg-light">
+        <div class="container my-5" style="max-width: 750px">
+            <div class="d-flex justify-content-end mb-3">
+                <a href="https://cariniana.ibict.br/glossario/" target="_blank" class="btn btn-sm text-white d-inline-flex align-items-center gap-2 px-3 py-2 shadow-sm" style="background-color: #003666; font-weight: 500; border-radius: 6px; transition: background-color 0.2s;">
+                    <i class="bi bi-book-half"></i>
+                    Glossário de Termos
+                </a>
+            </div>
+            <div class="card shadow-sm border-0">
+            <div class="header-top">
+                <h2 class="h5 mb-0 text-center fw-bold" id="titulo-categoria">
+                    Carregando...
+                </h2>
+            </div>
+
+                <div class="card-body p-4 bg-white rounded-bottom">
+                    <form method="POST" action="/concluir/" id="meuFormulario">
+                        {% csrf_token %}
+
+                        <div class="text-end text-muted small mb-3" id="contador-passos"></div>
+
+                        {% for categoria in categorias %}
+                        <div class="passo-categoria" data-categoria="{{ categoria.nome }}">
+                            {% for pergunta in categoria.perguntas.all %}
+
+                            <div class="card-pergunta {% if pergunta.depende_de %}pergunta-condicional{% endif %} {% if pergunta.depende_de and pergunta.tipo_pergunta == 'texto' %}campo-especifique-condicional{% endif %}"
+                                 {% if pergunta.obrigatoria %}data-obrigatoria="true"{% endif %}
+                                 {% if pergunta.depende_de %}
+                                 data-depende-de="pergunta_{{ pergunta.depende_de.id }}"
+                                 data-gatilho="{{ pergunta.resposta_gatilho }}"
+                                 {% endif %}>
+
+                                {% if not pergunta.depende_de or pergunta.tipo_pergunta != 'texto' %}
+                                <div class="d-flex align-items-center gap-2 mb-3">
+                                    <label class="h5 fw-bold mb-0 text-dark">
+                                        {{ pergunta.texto_pergunta }} {% if pergunta.obrigatoria %}
+                                        <span class="text-danger" style="cursor: help" title="Esta pergunta é obrigatória">*</span>
+                                        {% endif %}
+                                    </label>
+
+                                    {% if pergunta.texto_ajuda %}
+                                    <button type="button" class="btn btn-link p-0 text-decoration-none btn-ajuda-modal border-0"
+                                            data-bs-toggle="modal" data-bs-target="#modalInformacao" data-ajuda="{{ pergunta.texto_ajuda }}"
+                                            style="color: #007a8c; line-height: 1">
+                                        <i class="bi bi-info-circle-fill fs-6" data-ajuda="{{ pergunta.texto_ajuda }}"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+
+                                <div class="options-group mb-3">
+                                    {% if pergunta.tipo_pergunta == 'unica' %}
+                                        {% for opcao in pergunta.opcoes.all %}
+                                        <div class="form-check mb-2 fs-6">
+                                            <input class="form-check-input" type="radio" name="pergunta_{{ pergunta.id }}" id="opcao_{{ opcao.id }}" value="{{ opcao.id }}" data-texto-opcao="{{ opcao.texto_opcao }}" />
+                                            <label class="form-check-label text-secondary" for="opcao_{{ opcao.id }}">
+                                                {{ opcao.texto_opcao }}
+                                            </label>
+                                        </div>
+                                        {% endfor %}
+                                    {% elif pergunta.tipo_pergunta == 'multipla' %}
+                                        {% for opcao in pergunta.opcoes.all %}
+                                        <div class="form-check mb-2 fs-6">
+                                            <input class="form-check-input" type="checkbox" name="pergunta_{{ pergunta.id }}[]" id="opcao_{{ opcao.id }}" value="{{ opcao.id }}" data-texto-opcao="{{ opcao.texto_opcao }}" />
+                                            <label class="form-check-label text-secondary" for="opcao_{{ opcao.id }}">
+                                                {{ opcao.texto_opcao }}
+                                            </label>
+                                        </div>
+                                        {% endfor %}
+                                    {% elif pergunta.tipo_pergunta == 'texto' %}
+                                        <input type="text" name="pergunta_{{ pergunta.id }}" class="form-control input-texto-custom text-secondary fs-6" placeholder="{% if pergunta.depende_de %}{{ pergunta.texto_pergunta }}{% else %}Digite a resposta aqui...{% endif %}" />
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+
+                        <div class="row gx-2 mt-4">
+                            <div class="col-4">
+                                <button type="button" class="btn btn-custom-voltar w-100 py-2" id="btnVoltar">
+                                    Voltar
+                                </button>
+                            </div>
+                            <div class="col-4">
+                                <button type="button" class="btn btn-custom-salvar w-100 py-2" id="btnSalvar">
+                                    Salvar Rascunho
+                                </button>
+                            </div>
+                            <div class="col-4">
+                                <button type="button" class="btn btn-custom-avancar w-100 py-2" id="btnAvancar">
+                                    Próxima
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <script>
+            const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+            const tooltipList = [...tooltipTriggerList].map((tooltipTriggerEl) => new bootstrap.Tooltip(tooltipTriggerEl));
+
+            const categorias_paginas = document.querySelectorAll(".passo-categoria");
+            const tituloCategoria = document.getElementById("titulo-categoria");
+            const contadorPassos = document.getElementById("contador-passos");
+            const btnVoltar = document.getElementById("btnVoltar");
+            const btnAvancar = document.getElementById("btnAvancar");
+            const btnSalvar = document.getElementById("btnSalvar");
+            const form = document.getElementById("meuFormulario");
+
+            let paginaAtual = 0;
+
+            function avaliarCondicoes() {
+                const subperguntas = document.querySelectorAll(".pergunta-condicional");
+
+                subperguntas.forEach((sub) => {
+                    const nomeMae = sub.getAttribute("data-depende-de");
+                    const gatilho = sub.getAttribute("data-gatilho").toLowerCase().trim();
+
+                    const opcoesSelecionadas = form.querySelectorAll(
+                        `input[name="${nomeMae}"]:checked, input[name="${nomeMae}[]"]:checked`
+                    );
+
+                    let dispararGatilho = false;
+                    opcoesSelecionadas.forEach((opcao) => {
+                        const textoSelecionado = opcao.getAttribute("data-texto-opcao").toLowerCase().trim();
+                        if (textoSelecionado === gatilho) {
+                            dispararGatilho = true;
+                        }
+                    });
+
+                    if (dispararGatilho) {
+                        sub.style.display = "block";
+                    } else {
+                        sub.style.display = "none";
+                        const inputsInternos = sub.querySelectorAll("input");
+                        inputsInternos.forEach((i) => {
+                            i.checked = false;
+                            if (i.type === "text") i.value = "";
+                        });
+                    }
+                });
+            }
+
+            form.addEventListener("change", avaliarCondicoes);
+
+            function validarPassoAtual() {
+                const passoAtual = document.querySelector(".passo-categoria.ativo");
+                if (!passoAtual) return true;
+
+                const perguntasObrigatorias = passoAtual.querySelectorAll('.card-pergunta[data-obrigatoria="true"]');
+                let todasRespondidas = true;
+
+                perguntasObrigatorias.forEach((perguntaDiv) => {
+                    if (
+                        (perguntaDiv.style.display !== "none" && !perguntaDiv.classList.contains("pergunta-condicional")) ||
+                        (perguntaDiv.classList.contains("pergunta-condicional") && perguntaDiv.style.display === "block")
+                    ) {
+                        const inputsSelecao = perguntaDiv.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked');
+                        const temSelecao = inputsSelecao.length > 0;
+
+                        const inputTexto = perguntaDiv.querySelector('input[type="text"], textarea');
+                        const temTexto = inputTexto ? inputTexto.value.trim() !== "" : false;
+                        const ehTipoTexto = inputTexto !== null;
+
+                        if ((ehTipoTexto && !temTexto) || (!ehTipoTexto && !temSelecao)) {
+                            todasRespondidas = false;
+                            perguntaDiv.style.borderLeft = "4px solid #dc3545";
+                            perguntaDiv.style.paddingLeft = "10px";
+                        } else {
+                            perguntaDiv.style.borderLeft = "none";
+                            perguntaDiv.style.paddingLeft = "0px";
+                        }
+                    }
+                });
+
+                if (!todasRespondidas) {
+                    const modalElement = document.getElementById("modalInformacao");
+
+                    // Ajusta o título e texto sem apagar a estrutura DOM do modal
+                    document.getElementById("modalInformacaoLabel").innerText = "Atenção";
+                    document.getElementById("modalTextoAjuda").innerText = "Por favor, responda todas as perguntas obrigatórias antes de avançar.";
+
+                    const meuModal = new bootstrap.Modal(modalElement);
+                    meuModal.show();
+                    return false;
+                }
+
+                return true;
+            }
+
+            function salvarRespostasNoNavegador() {
+                const dadosForm = {};
+                const inputsSelecao = form.querySelectorAll('input[type="radio"], input[type="checkbox"]');
+                inputsSelecao.forEach((input) => {
+                    if (input.checked) {
+                        if (!dadosForm[input.name]) dadosForm[input.name] = [];
+                        dadosForm[input.name].push(input.value);
+                    }
+                });
+                const inputsTexto = form.querySelectorAll('input[type="text"]');
+                inputsTexto.forEach((input) => {
+                    if (input.value.trim() !== "") dadosForm[input.name] = input.value;
+                });
+                localStorage.setItem("rascunho_fair", JSON.stringify(dadosForm));
+            }
+
+            function carregarRespostasDoNavegador() {
+                const dadosSalvos = localStorage.getItem("rascunho_fair");
+                if (!dadosSalvos) return;
+                const dadosForm = JSON.parse(dadosSalvos);
+                Object.keys(dadosForm).forEach((name) => {
+                    const valorSalvo = dadosForm[name];
+                    if (Array.isArray(valorSalvo)) {
+                        valorSalvo.forEach((valor) => {
+                            const input = form.querySelector(
+                                `input[name="${name}"][value="${valor}"], input[name="${name}[]"][value="${valor}"]`
+                            );
+                            if (input) input.checked = true;
+                        });
+                    } else {
+                        const inputTexto = form.querySelector(`input[name="${name}"][type="text"]`);
+                        if (inputTexto) inputTexto.value = valorSalvo;
+                    }
+                });
+                avaliarCondicoes();
+            }
+
+            function limparMemoria() {
+                localStorage.removeItem("rascunho_fair");
+            }
+
+            function atualizarTela() {
+                salvarRespostasNoNavegador();
+                categorias_paginas.forEach((pagina, index) => {
+                    if (index === paginaAtual) {
+                        pagina.classList.add("ativo");
+                        tituloCategoria.innerText = pagina.getAttribute("data-categoria");
+                    } else {
+                        pagina.classList.remove("ativo");
+                    }
+                });
+                contadorPassos.innerText = `Etapa ${paginaAtual + 1} de ${categorias_paginas.length}`;
+                btnVoltar.innerText = paginaAtual === 0 ? "Início" : "Voltar";
+
+                if (paginaAtual === categorias_paginas.length - 1) {
+                    btnAvancar.innerText = "Finalizar e Ver Resultados";
+                    btnAvancar.className = "btn btn-success w-100 py-2";
+                } else {
+                    btnAvancar.innerText = "Próxima";
+                    btnAvancar.className = "btn btn-custom-avancar w-100 py-2";
+                }
+            }
+
+            btnAvancar.addEventListener("click", () => {
+                if (!validarPassoAtual()) return;
+
+                if (paginaAtual < categorias_paginas.length - 1) {
+                    paginaAtual++;
+                    atualizarTela();
+                    window.scrollTo(0, 0);
+                } else {
+                    form.submit();
+                }
+            });
+
+            btnVoltar.addEventListener("click", () => {
+                if (paginaAtual > 0) {
+                    paginaAtual--;
+                    atualizarTela();
+                    window.scrollTo(0, 0);
+                } else {
+                    window.location.href = "/";
+                }
+            });
+
+            btnSalvar.addEventListener("click", () => {
+                salvarRespostasNoNavegador();
+                alert("Rascunho salvo localmente com sucesso!");
+            });
+
+            document.addEventListener("click", function (event) {
+                const elementoClicado = event.target.closest(".btn-ajuda-modal") || event.target;
+
+                if (elementoClicado && elementoClicado.hasAttribute("data-ajuda")) {
+                    const textoAjuda = elementoClicado.getAttribute("data-ajuda");
+
+                    // Restaura o título padrão ao abrir uma ajuda do glossário
+                    document.getElementById("modalInformacaoLabel").innerText = "Informação";
+
+                    const modalCorpo = document.getElementById("modalTextoAjuda");
+                    if (modalCorpo) {
+                        modalCorpo.innerText = textoAjuda;
+                    } else {
+                        console.error("Erro: Não encontrei o elemento 'modalTextoAjuda' no HTML.");
+                    }
+                }
+            });
+
+            if (categorias_paginas.length > 0) {
+                carregarRespostasDoNavegador();
+                atualizarTela();
+            } else {
+                tituloCategoria.innerText = "Nenhum bloco encontrado";
+            }
+        </script>
+
+        <div class="modal fade" id="modalInformacao" tabindex="-1" aria-labelledby="modalInformacaoLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content border-0 shadow" style="border-radius: 8px">
+                    <div class="modal-body text-center p-5">
+                        <h4 class="fw-bold mb-4" id="modalInformacaoLabel" style="color: #212529">
+                            Informação
+                        </h4>
+                        <p id="modalTextoAjuda" class="text-secondary fs-6 mb-4 px-3" style="line-height: 1.6; text-align: justify"></p>
+                        <button type="button" class="btn text-white px-4 py-2" data-bs-dismiss="modal"
+                                style="background-color: #007a8c; font-weight: 500; border-radius: 4px;">
+                            Fechar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

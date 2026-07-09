@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionário Concluído</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .main-box {
+            background-color: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 950px;
+            width: 100%;
+            box-shadow: 0 .125rem .25rem rgba(0,0,0,.075);
+        }
+        .titulo-sucesso { color: #003666; font-weight: 700; }
+        .btn-pdf {
+            background-color: #007a8c;
+            color: white !important;
+            font-weight: 500;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-block;
+            transition: background-color 0.2s;
+        }
+        .btn-pdf:hover { background-color: #005f6d; }
+        .icon-check { font-size: 3.5rem; color: #198754; }
+
+        /* CÍRCULO DE SCORE */
+        .circle-score {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
+        }
+        .circle-score svg {
+            transform: rotate(-90deg);
+            width: 80px;
+            height: 80px;
+        }
+        .circle-score .track {
+            fill: none;
+            stroke: #e9ecef;
+            stroke-width: 7;
+        }
+        .circle-score .progress-ring {
+            fill: none;
+            stroke-width: 7;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.8s ease, stroke 0.4s ease;
+        }
+        .circle-score .label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #003666;
+        }
+
+        /* SCORE GLOBAL GRANDE */
+        .score-container {
+            border: 2px solid #003666;
+            background-color: #fcfdfe;
+            border-radius: 10px;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+        .circle-score-global {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            margin: 0 auto;
+        }
+        .circle-score-global svg {
+            transform: rotate(-90deg);
+            width: 130px;
+            height: 130px;
+        }
+        .circle-score-global .track {
+            fill: none;
+            stroke: #e9ecef;
+            stroke-width: 10;
+        }
+        .circle-score-global .progress-ring {
+            fill: none;
+            stroke-width: 10;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease, stroke 0.4s ease;
+        }
+        .circle-score-global .label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #003666;
+        }
+
+        /* ACCORDION CUSTOMIZADO */
+        .btn-categoria-resultado {
+            background-color: #003666 !important;
+            color: white !important;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 16px 20px;
+            border-radius: 8px !important;
+            box-shadow: none !important;
+            text-align: left;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: none;
+            transition: background-color 0.2s;
+        }
+        .btn-categoria-resultado:hover { background-color: #002547 !important; }
+        .btn-categoria-resultado:not(.collapsed) { border-radius: 8px 8px 0 0 !important; }
+        .btn-categoria-resultado::after { filter: brightness(0) invert(1); }
+
+        /* BLOCO INTERNO DE PERGUNTAS */
+        .pergunta-resultado-bloco {
+            border-bottom: 1px solid #e9ecef;
+            padding: 20px 10px;
+        }
+        .pergunta-resultado-bloco:last-child { border-bottom: none; }
+        .texto-pergunta-resultado {
+            color: #000000 !important;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        /* FEEDBACK */
+        .feedback-resposta {
+            background-color: #eef7f8;
+            border-left: 3px solid #007a8c;
+            border-radius: 4px;
+            padding: 10px 14px;
+            margin-top: 8px;
+            color: #003666;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body class="py-5">
+
+<div class="container d-flex justify-content-center align-items-center my-4">
+    <div class="main-box">
+
+        <div class="text-center mb-4">
+            <div class="mb-2">
+                <i class="bi bi-check-circle-fill icon-check"></i>
+            </div>
+            <h1 class="titulo-sucesso h3 mb-2">Questionário Concluído com Sucesso!</h1>
+            <p class="text-secondary fs-6 px-md-5">
+                Suas respostas de avaliação foram processadas. Veja abaixo o seu desempenho geral e o detalhamento por categoria.
+            </p>
+        </div>
+
+        <!-- SCORE GLOBAL -->
+        <div class="score-container text-center p-4 mb-5 shadow-sm">
+            <span class="text-uppercase fw-bold text-secondary small" style="letter-spacing: 1px;">Score Geral Diagnóstico</span>
+            <div class="circle-score-global my-3" data-score="{{ score_total }}">
+                <svg viewBox="0 0 130 130">
+                    <circle class="track" cx="65" cy="65" r="55"/>
+                    <circle class="progress-ring" cx="65" cy="65" r="55"
+                        stroke-dasharray="345.4"
+                        stroke-dashoffset="345.4"/>
+                </svg>
+                <div class="label">{{ score_total }}%</div>
+            </div>
+            <div class="text-muted small">Métricas baseadas em perguntas de Avaliação</div>
+        </div>
+
+        <h2 class="h5 fw-bold text-dark mb-3">
+            <i class="bi bi-bar-chart-steps me-2" style="color: #007a8c;"></i> Desempenho por Categoria
+        </h2>
+
+        <div class="accordion mb-5" id="accordionResultados">
+            {% for cat in categories_resultado %}
+                <div class="accordion-item mb-3 border-0 shadow-sm" style="border-radius: 8px;">
+                    <h2 class="accordion-header" id="head-{{ forloop.counter }}">
+                        <button class="accordion-button btn-categoria-resultado collapsed"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#collapse-{{ forloop.counter }}"
+                                aria-expanded="false">
+                            <!-- Nome da categoria -->
+                            <span class="me-auto">
+                                <i class="bi bi-folder2-open me-2"></i>{{ cat.nome }}
+                            </span>
+                            <!-- Círculo de score da categoria -->
+                            <div class="circle-score me-3" data-score="{{ cat.score }}">
+                                <svg viewBox="0 0 80 80">
+                                    <circle class="track" cx="40" cy="40" r="32"/>
+                                    <circle class="progress-ring" cx="40" cy="40" r="32"
+                                        stroke-dasharray="201.1"
+                                        stroke-dashoffset="201.1"/>
+                                </svg>
+                                <div class="label">{{ cat.score }}%</div>
+                            </div>
+                        </button>
+                    </h2>
+                    <div id="collapse-{{ forloop.counter }}" class="accordion-collapse collapse" data-bs-parent="#accordionResultados">
+                        <div class="accordion-body bg-white border border-top-0 rounded-bottom p-4">
+
+                            {% for p in cat.perguntas %}
+                                <div class="pergunta-resultado-bloco">
+                                    <p class="texto-pergunta-resultado mb-2">{{ p.texto }}</p>
+
+                                    <div class="ps-2 border-start border-2 mt-2" style="border-color: #dee2e6 !important;">
+                                        <p class="mb-1 fs-6">
+                                            <span class="text-muted">Sua resposta:</span>
+                                            <span class="{% if p.foi_maxima %}text-success fw-semibold{% else %}text-danger fw-bold{% endif %}">
+                                                {{ p.resposta_usuario }}
+                                            </span>
+                                        </p>
+
+                                        {% if p.feedbacks %}
+                                            {% for fb in p.feedbacks %}
+                                                <div class="feedback-resposta">
+                                                    <i class="bi bi-chat-left-text-fill me-1"></i> {{ fb|linebreaksbr }}
+                                                </div>
+                                            {% endfor %}
+                                        {% elif not p.foi_maxima %}
+                                            <p class="mb-0 fs-6 mt-1">
+                                                <span class="text-muted">Resposta recomendada (Maior pontuação):</span>
+                                                <span style="color: #007a8c; font-weight: 700;">
+                                                    <i class="bi bi-arrow-return-right me-1"></i> {{ p.resposta_correta }}
+                                                </span>
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="alert alert-info text-center">Nenhuma categoria com finalidade "Avaliação" foi detectada.</div>
+            {% endfor %}
+        </div>
+
+        <hr class="text-muted opacity-25 mb-4">
+
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'formulario:exportar_respostas_pdf' %}" class="btn-pdf shadow-sm">
+                <i class="bi bi-printer-fill me-2"></i> Visualizar / Imprimir Respostas
+            </a>
+            <a href="/" class="btn btn-outline-secondary px-4 py-2" style="font-weight: 500; border-radius: 6px;">
+                Voltar para o Início
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Função que calcula a cor do círculo: vermelho (0%) → amarelo (50%) → verde (100%)
+    function corPorcentagem(pct) {
+        const r = pct < 50
+            ? 220
+            : Math.round(220 - (pct - 50) * 3.8);
+        const g = pct < 50
+            ? Math.round(pct * 3.6)
+            : 180;
+        return `rgb(${r},${g},50)`;
+    }
+
+    // Anima todos os círculos (globais e por categoria)
+    function animarCirculos() {
+        // Círculo global (r=55, circunferência=345.4)
+        document.querySelectorAll('.circle-score-global').forEach(el => {
+            const score = parseInt(el.dataset.score) || 0;
+            const ring = el.querySelector('.progress-ring');
+            const circunferencia = 345.4;
+            const offset = circunferencia - (score / 100) * circunferencia;
+            ring.style.stroke = corPorcentagem(score);
+            ring.style.strokeDashoffset = offset;
+        });
+
+        // Círculos por categoria (r=32, circunferência=201.1)
+        document.querySelectorAll('.circle-score').forEach(el => {
+            const score = parseInt(el.dataset.score) || 0;
+            const ring = el.querySelector('.progress-ring');
+            const circunferencia = 201.1;
+            const offset = circunferencia - (score / 100) * circunferencia;
+            ring.style.stroke = corPorcentagem(score);
+            ring.style.strokeDashoffset = offset;
+        });
+    }
+
+    // Roda ao carregar a página
+    window.addEventListener('load', animarCirculos);
+</script>
+</body>
+</html>
