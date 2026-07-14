@@ -35,12 +35,15 @@
         .icon-check { font-size: 3.5rem; color: #198754; }
 
         /* CÍRCULO DE SCORE */
-        .circle-score {
-            position: relative;
-            width: 80px;
-            height: 80px;
-            flex-shrink: 0;
-        }
+            .circle-score {
+                position: relative;
+                width: 80px;
+                height: 80px;
+                flex-shrink: 0;
+                visibility: hidden;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
         .circle-score svg {
             transform: rotate(-90deg);
             width: 80px;
@@ -199,20 +202,20 @@
                             <span class="me-auto">
                                 <i class="bi bi-folder2-open me-2"></i>{{ cat.nome }}
                             </span>
-                            <!-- Círculo de score da categoria -->
-                            <div class="circle-score me-3" data-score="{{ cat.score }}">
-                                <svg viewBox="0 0 80 80">
-                                    <circle class="track" cx="40" cy="40" r="32"/>
-                                    <circle class="progress-ring" cx="40" cy="40" r="32"
-                                        stroke-dasharray="201.1"
-                                        stroke-dashoffset="201.1"/>
-                                </svg>
-                                <div class="label">{{ cat.score }}%</div>
-                            </div>
                         </button>
                     </h2>
                     <div id="collapse-{{ forloop.counter }}" class="accordion-collapse collapse" data-bs-parent="#accordionResultados">
                         <div class="accordion-body bg-white border border-top-0 rounded-bottom p-4">
+                        
+                                                    <div class="circle-score mx-auto mb-4" data-score="{{ cat.score }}">
+                                                        <svg viewBox="0 0 80 80">
+                                                            <circle class="track" cx="40" cy="40" r="32"/>
+                                                            <circle class="progress-ring" cx="40" cy="40" r="32"
+                                                                stroke-dasharray="201.1"
+                                                                stroke-dashoffset="201.1"/>
+                                                        </svg>
+                                                        <div class="label">{{ cat.score }}%</div>
+                                                    </div>
 
                             {% for p in cat.perguntas %}
                                 <div class="pergunta-resultado-bloco">
@@ -268,42 +271,46 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // Função que calcula a cor do círculo: vermelho (0%) → amarelo (50%) → verde (100%)
-    function corPorcentagem(pct) {
-        const r = pct < 50
-            ? 220
-            : Math.round(220 - (pct - 50) * 3.8);
-        const g = pct < 50
-            ? Math.round(pct * 3.6)
-            : 180;
-        return `rgb(${r},${g},50)`;
-    }
+// Função que calcula a cor do círculo: vermelho (0%) → amarelo (50%) → verde (100%)
+  function corPorcentagem(pct) {
+      const r = pct < 50
+          ? 220
+          : Math.round(220 - (pct - 50) * 3.8);
+      const g = pct < 50
+          ? Math.round(pct * 3.6)
+          : 180;
+      return `rgb(${r},${g},50)`;
+  }
 
-    // Anima todos os círculos (globais e por categoria)
-    function animarCirculos() {
-        // Círculo global (r=55, circunferência=345.4)
-        document.querySelectorAll('.circle-score-global').forEach(el => {
-            const score = parseInt(el.dataset.score) || 0;
-            const ring = el.querySelector('.progress-ring');
-            const circunferencia = 345.4;
-            const offset = circunferencia - (score / 100) * circunferencia;
-            ring.style.stroke = corPorcentagem(score);
-            ring.style.strokeDashoffset = offset;
-        });
+// Anima apenas o círculo global ao carregar
+  window.addEventListener('load', () => {
+      const el = document.querySelector('.circle-score-global');
+      if (!el) return;
+      const score = parseInt(el.dataset.score) || 0;
+      const ring = el.querySelector('.progress-ring');
+      ring.style.stroke = corPorcentagem(score);
+      ring.style.strokeDashoffset = 345.4 - (score / 100) * 345.4;
+  });
 
-        // Círculos por categoria (r=32, circunferência=201.1)
-        document.querySelectorAll('.circle-score').forEach(el => {
-            const score = parseInt(el.dataset.score) || 0;
-            const ring = el.querySelector('.progress-ring');
-            const circunferencia = 201.1;
-            const offset = circunferencia - (score / 100) * circunferencia;
-            ring.style.stroke = corPorcentagem(score);
-            ring.style.strokeDashoffset = offset;
-        });
-    }
-
-    // Roda ao carregar a página
-    window.addEventListener('load', animarCirculos);
+  // Anima o círculo da categoria somente quando o accordion abre
+  document.querySelectorAll('.accordion-collapse').forEach(collapse => {
+      collapse.addEventListener('show.bs.collapse', () => {
+          const el = collapse.closest('.accordion-item').querySelector('.circle-score');
+          if (!el) return;
+          const score = parseInt(el.dataset.score) || 0;
+          const ring = el.querySelector('.progress-ring');
+          ring.style.stroke = corPorcentagem(score);
+          ring.style.strokeDashoffset = 201.1 - (score / 100) * 201.1;
+          el.style.visibility = 'visible';
+          el.style.opacity = '1';
+      });
+      collapse.addEventListener('hide.bs.collapse', () => {
+          const el = collapse.closest('.accordion-item').querySelector('.circle-score');
+          if (!el) return;
+          el.style.visibility = 'hidden';
+          el.style.opacity = '0';
+      });
+    });
 </script>
 </body>
 </html>
