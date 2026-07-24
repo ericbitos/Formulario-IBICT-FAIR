@@ -8,9 +8,12 @@ Desenvolvido para o **IBICT** (Instituto Brasileiro de Informação em Ciência 
 
 - Questionário com perguntas condicionais (exibição depende da resposta anterior)
 - Três tipos de pergunta: única escolha, múltipla escolha e texto aberto
+- Placeholder customizável para campos de texto aberto (configurável no admin)
+- Botão de informação (i) ao lado da pergunta quando texto de ajuda é preenchido no admin
 - Categorias com duas finalidades: coleta de dados e avaliação
-- Cálculo de pontuação por categoria com feedback visual
-- Exportação dos resultados em PDF (via impressão)
+- Cálculo de pontuação por categoria com feedback visual e círculo de score
+- Salvamento do relatório diretamente em PDF sem abrir página extra
+- Salvamento de rascunho no navegador (localStorage)
 - Painel admin Django para gerenciar categorias, perguntas e opções
 
 ## Requisitos
@@ -49,7 +52,10 @@ Acesse [http://localhost:8000](http://localhost:8000) para iniciar o questionár
 
 ### Admin
 
-Gerencie categorias, perguntas e opções de resposta em `/admin/`.
+Gerencie categorias, perguntas e opções de resposta em `/admin/`. Cada pergunta pode ter:
+- **Texto de ajuda**: exibe um botão `i` ao lado da pergunta no formulário
+- **Placeholder**: texto personalizado para o campo de texto aberto
+- **Dependência condicional**: a pergunta só aparece se uma opção-gatilho for selecionada
 
 ### Estrutura de Perguntas
 
@@ -59,7 +65,7 @@ Gerencie categorias, perguntas e opções de resposta em `/admin/`.
 
 ### Resultados
 
-Após submeter o questionário, o sistema calcula a pontuação por categoria e total, destacando respostas que atingiram a pontuação máxima e exibindo feedbacks das opções selecionadas.
+Após submeter o questionário, o sistema calcula a pontuação por categoria e total, destacando respostas que atingiram a pontuação máxima e exibindo feedbacks das opções selecionadas. O relatório pode ser salvo em PDF clicando em "Salvar Relatório" — o diálogo de impressão do navegador permite salvar como PDF diretamente.
 
 ## Estrutura do Projeto
 
@@ -67,8 +73,7 @@ Após submeter o questionário, o sistema calcula a pontuação por categoria e 
 ├── core/                    # Configuração do projeto Django
 │   ├── settings.py
 │   ├── urls.py
-│   ├── wsgi.py
-│   └── asgi.py
+│   └── wsgi.py
 ├── formulario/              # Aplicação principal
 │   ├── models.py            # Categoria, Pergunta, OpcaoResposta
 │   ├── views.py             # Lógica do questionário e resultados
