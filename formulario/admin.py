@@ -19,7 +19,7 @@ class PerguntaAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ("Informações Básicas", {
-            'fields': ('categoria', 'texto_pergunta', 'tipo_pergunta', 'ordem', 'obrigatoria', 'texto_ajuda')
+            'fields': ('categoria', 'texto_pergunta', 'tipo_pergunta', 'ordem', 'obrigatoria', 'texto_ajuda', 'placeholder')
         }),
         ("Lógica Condicional (Opcional)", {
             'fields': ('depende_de', 'resposta_gatilho'),

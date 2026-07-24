@@ -14,7 +14,7 @@
         />
         <style>
             .header-top {
-                background-color: #003666;
+                background-color: #3d4f1b;
                 color: white;
                 padding: 15px;
                 border-radius: 4px 4px 0 0;
@@ -26,17 +26,17 @@
                 display: block;
             }
             .btn-custom-voltar {
-                background-color: #c4c4c4;
-                color: #003666;
+                background-color: #9aab7a;
+                color: #3d4f1b;
                 font-weight: bold;
             }
             .btn-custom-salvar {
-                border: 1px solid #c4c4c4;
+                border: 1px solid #9aab7a;
                 color: #000;
                 font-weight: bold;
             }
             .btn-custom-avancar {
-                background-color: #007a8c;
+                background-color: #566d27;
                 color: white;
                 font-weight: bold;
             }
@@ -88,8 +88,8 @@
                 cursor: pointer;
             }
             .form-check-input:checked {
-                background-color: #007a8c !important;
-                border-color: #007a8c !important;
+                background-color: #566d27 !important;
+                border-color: #566d27 !important;
             }
 
             .input-texto-custom {
@@ -103,7 +103,7 @@
 
             .input-texto-custom:focus {
                 background-color: #fff;
-                border: 2px solid #007a8c !important;
+                border: 2px solid #566d27 !important;
                 color: #212529 !important;
                 box-shadow: none !important;
                 outline: none;
@@ -122,7 +122,7 @@
     <body class="bg-light">
         <div class="container my-5" style="max-width: 750px">
             <div class="d-flex justify-content-end mb-3">
-                <a href="https://cariniana.ibict.br/glossario/" target="_blank" class="btn btn-sm text-white d-inline-flex align-items-center gap-2 px-3 py-2 shadow-sm" style="background-color: #003666; font-weight: 500; border-radius: 6px; transition: background-color 0.2s;">
+                <a href="https://cariniana.ibict.br/glossario/" target="_blank" class="btn btn-sm text-white d-inline-flex align-items-center gap-2 px-3 py-2 shadow-sm" style="background-color: #3d4f1b; font-weight: 500; border-radius: 6px; transition: background-color 0.2s;">
                     <i class="bi bi-book-half"></i>
                     Glossário de Termos
                 </a>
@@ -154,18 +154,15 @@
                                 {% if not pergunta.depende_de or pergunta.tipo_pergunta != 'texto' %}
                                 <div class="d-flex align-items-center gap-2 mb-3">
                                     <label class="h5 fw-bold mb-0 text-dark">
-                                        {{ pergunta.texto_pergunta }} {% if pergunta.obrigatoria %}
-                                        <span class="text-danger" style="cursor: help" title="Esta pergunta é obrigatória">*</span>
+                                        {{ pergunta.texto_pergunta }}
+                                        {% if pergunta.texto_ajuda %}
+                                        <button type="button" class="btn btn-link p-0 text-decoration-none btn-ajuda-modal border-0 ms-1"
+                                                data-bs-toggle="modal" data-bs-target="#modalInformacao" data-ajuda="{{ pergunta.texto_ajuda }}"
+                                                style="color: #566d27; line-height: 1">
+                                            <i class="bi bi-info-circle-fill fs-6" data-ajuda="{{ pergunta.texto_ajuda }}"></i>
+                                        </button>
                                         {% endif %}
                                     </label>
-
-                                    {% if pergunta.texto_ajuda %}
-                                    <button type="button" class="btn btn-link p-0 text-decoration-none btn-ajuda-modal border-0"
-                                            data-bs-toggle="modal" data-bs-target="#modalInformacao" data-ajuda="{{ pergunta.texto_ajuda }}"
-                                            style="color: #007a8c; line-height: 1">
-                                        <i class="bi bi-info-circle-fill fs-6" data-ajuda="{{ pergunta.texto_ajuda }}"></i>
-                                    </button>
-                                    {% endif %}
                                 </div>
                                 {% endif %}
 
@@ -189,7 +186,7 @@
                                         </div>
                                         {% endfor %}
                                     {% elif pergunta.tipo_pergunta == 'texto' %}
-                                        <input type="text" name="pergunta_{{ pergunta.id }}" class="form-control input-texto-custom text-secondary fs-6" placeholder="{% if pergunta.depende_de %}{{ pergunta.texto_pergunta }}{% else %}Digite a resposta aqui...{% endif %}" />
+                                        <input type="text" name="pergunta_{{ pergunta.id }}" class="form-control input-texto-custom text-secondary fs-6" placeholder="{% if pergunta.placeholder %}{{ pergunta.placeholder }}{% elif pergunta.depende_de %}{{ pergunta.texto_pergunta }}{% else %}Digite a resposta aqui...{% endif %}" />
                                     {% endif %}
                                 </div>
                             </div>
@@ -439,7 +436,7 @@
                         </h4>
                         <p id="modalTextoAjuda" class="text-secondary fs-6 mb-4 px-3" style="line-height: 1.6; text-align: justify"></p>
                         <button type="button" class="btn text-white px-4 py-2" data-bs-dismiss="modal"
-                                style="background-color: #007a8c; font-weight: 500; border-radius: 4px;">
+                                style="background-color: #566d27; font-weight: 500; border-radius: 4px;">
                             Fechar
                         </button>
                     </div>

@@ -35,6 +35,13 @@ class Pergunta(models.Model):
     ordem = models.IntegerField(default=0, help_text="Ordem da pergunta dentro da categoria")
     obrigatoria = models.BooleanField(default=True, help_text="Se marcado, esta pergunta é obrigatória")
     texto_ajuda = models.TextField(blank=True, null=True, help_text="Texto explicativo que aparece em um tooltip")
+    placeholder = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+        verbose_name="Placeholder do campo",
+        help_text="Texto exibido como placeholder no campo de texto aberto. Se vazio, usa o padrão 'Digite a resposta aqui...'"
+    )
     depende_de = models.ForeignKey(
         'self',
         on_delete=models.SET_NULL,

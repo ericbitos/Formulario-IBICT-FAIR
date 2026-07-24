@@ -20,9 +20,9 @@
             width: 100%;
             box-shadow: 0 .125rem .25rem rgba(0,0,0,.075);
         }
-        .titulo-sucesso { color: #003666; font-weight: 700; }
+        .titulo-sucesso { color: #3d4f1b; font-weight: 700; }
         .btn-pdf {
-            background-color: #007a8c;
+            background-color: #566d27;
             color: white !important;
             font-weight: 500;
             padding: 12px 24px;
@@ -30,8 +30,10 @@
             text-decoration: none;
             display: inline-block;
             transition: background-color 0.2s;
+            border: none;
+            cursor: pointer;
         }
-        .btn-pdf:hover { background-color: #005f6d; }
+        .btn-pdf:hover { background-color: #4a5f21; }
         .icon-check { font-size: 3.5rem; color: #198754; }
 
         /* CÍRCULO DE SCORE */
@@ -67,12 +69,12 @@
             transform: translate(-50%, -50%);
             font-size: 0.85rem;
             font-weight: 700;
-            color: #003666;
+            color: #3d4f1b;
         }
 
         /* SCORE GLOBAL GRANDE */
         .score-container {
-            border: 2px solid #003666;
+            border: 2px solid #3d4f1b;
             background-color: #fcfdfe;
             border-radius: 10px;
             max-width: 320px;
@@ -107,12 +109,12 @@
             transform: translate(-50%, -50%);
             font-size: 1.6rem;
             font-weight: 700;
-            color: #003666;
+            color: #3d4f1b;
         }
 
         /* ACCORDION CUSTOMIZADO */
         .btn-categoria-resultado {
-            background-color: #003666 !important;
+            background-color: #3d4f1b !important;
             color: white !important;
             font-weight: 700;
             font-size: 1rem;
@@ -127,7 +129,7 @@
             border: none;
             transition: background-color 0.2s;
         }
-        .btn-categoria-resultado:hover { background-color: #002547 !important; }
+        .btn-categoria-resultado:hover { background-color: #2d3b13 !important; }
         .btn-categoria-resultado:not(.collapsed) { border-radius: 8px 8px 0 0 !important; }
         .btn-categoria-resultado::after { filter: brightness(0) invert(1); }
 
@@ -145,13 +147,45 @@
 
         /* FEEDBACK */
         .feedback-resposta {
-            background-color: #eef7f8;
-            border-left: 3px solid #007a8c;
+            background-color: #eef3e5;
+            border-left: 3px solid #566d27;
             border-radius: 4px;
             padding: 10px 14px;
             margin-top: 8px;
-            color: #003666;
+            color: #3d4f1b;
             font-size: 0.95rem;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: #fff !important; }
+            .main-box {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 20px !important;
+                max-width: 100% !important;
+            }
+            .accordion-item {
+                border: 1px solid #dee2e6 !important;
+                margin-bottom: 16px !important;
+                page-break-inside: avoid;
+            }
+            .accordion-collapse { display: block !important; }
+            .accordion-button::after { display: none !important; }
+            .btn-categoria-resultado {
+                background-color: #eef3e5 !important;
+                color: #3d4f1b !important;
+                border-radius: 0 !important;
+            }
+            .btn-categoria-resultado:hover { background-color: #eef3e5 !important; }
+            .circle-score {
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+            .circle-score-global { visibility: visible !important; }
+            .score-container { border: 2px solid #3d4f1b !important; }
+            .icon-check { display: none !important; }
+            .titulo-sucesso { font-size: 1.5rem !important; }
         }
     </style>
 </head>
@@ -186,7 +220,7 @@
         </div>
 
         <h2 class="h5 fw-bold text-dark mb-3">
-            <i class="bi bi-bar-chart-steps me-2" style="color: #007a8c;"></i> Desempenho por Categoria
+            <i class="bi bi-bar-chart-steps me-2" style="color: #566d27;"></i> Desempenho por Categoria
         </h2>
 
         <div class="accordion mb-5" id="accordionResultados">
@@ -238,7 +272,7 @@
                                         {% elif not p.foi_maxima %}
                                             <p class="mb-0 fs-6 mt-1">
                                                 <span class="text-muted">Resposta recomendada (Maior pontuação):</span>
-                                                <span style="color: #007a8c; font-weight: 700;">
+                                                <span style="color: #566d27; font-weight: 700;">
                                                     <i class="bi bi-arrow-return-right me-1"></i> {{ p.resposta_correta }}
                                                 </span>
                                             </p>
@@ -257,10 +291,10 @@
 
         <hr class="text-muted opacity-25 mb-4">
 
-        <div class="d-flex justify-content-center gap-3">
-            <a href="{% url 'formulario:exportar_respostas_pdf' %}" class="btn-pdf shadow-sm">
-                <i class="bi bi-printer-fill me-2"></i> Visualizar / Imprimir Respostas
-            </a>
+        <div class="d-flex justify-content-center gap-3 no-print">
+            <button onclick="salvarRelatorio()" class="btn-pdf shadow-sm">
+                <i class="bi bi-printer-fill me-2"></i> Salvar Relatório
+            </button>
             <a href="/" class="btn btn-outline-secondary px-4 py-2" style="font-weight: 500; border-radius: 6px;">
                 Voltar para o Início
             </a>
@@ -311,6 +345,33 @@
           el.style.opacity = '0';
       });
     });
+
+  function salvarRelatorio() {
+      // Expande todos os accordions
+      document.querySelectorAll('.accordion-collapse').forEach(el => {
+          if (!el.classList.contains('show')) {
+              let bsCollapse = new bootstrap.Collapse(el, {toggle: false});
+              bsCollapse.show();
+          }
+      });
+      // Anima círculos das categorias
+      document.querySelectorAll('.circle-score').forEach(el => {
+          if (!el.style.visibility || el.style.visibility === 'hidden') {
+              const score = parseInt(el.dataset.score) || 0;
+              const ring = el.querySelector('.progress-ring');
+              ring.style.stroke = corPorcentagem(score);
+              ring.style.strokeDashoffset = 201.1 - (score / 100) * 201.1;
+              el.style.visibility = 'visible';
+              el.style.opacity = '1';
+          }
+      });
+      // Aguarda um frame para o Bootstrap terminar a expansão
+      requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+              window.print();
+          });
+      });
+  }
 </script>
 </body>
 </html>

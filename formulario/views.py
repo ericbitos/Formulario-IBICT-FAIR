@@ -137,8 +137,3 @@ def _calcular_resultado(request):
 def pagina_final(request):
     context = _calcular_resultado(request)
     return render(request, "formulario/final.html", context)
-
-
-def exportar_respostas_pdf(request):
-    context = _calcular_resultado(request)
-    return render(request, "formulario/impressao.html", context)
