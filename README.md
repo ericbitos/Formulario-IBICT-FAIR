@@ -51,6 +51,45 @@ python manage.py runserver
 
 Acesse [http://localhost:8000](http://localhost:8000) para iniciar o questionário.
 
+## Deploy no Render
+
+### Pré-requisitos
+
+- Conta no [Render](https://render.com)
+- PostgreSQL no Render (Database → New PostgreSQL) ou externo (Neon, Supabase, etc.)
+
+### Deploy via Blueprint
+
+1. No dashboard do Render: **New + → Blueprint**
+2. Conecte o repositório `Formulario-IBICT-FAIR`
+3. Preencha as variáveis pedidas:
+
+| Variável | Descrição |
+|----------|-----------|
+| `DATABASE_URL` | Connection string do PostgreSQL |
+| `DJANGO_SUPERUSER_USERNAME` | Login do admin |
+| `DJANGO_SUPERUSER_EMAIL` | Email do admin |
+| `DJANGO_SUPERUSER_PASSWORD` | Senha do admin |
+
+4. **Apply** — o build roda automaticamente e cria o superusuário
+
+### URL do banco: interna vs externa
+
+| Contexto | URL | SSL |
+|----------|-----|-----|
+| App no Render → banco no Render | **Interna** (`postgresql://...@host-interno/...`) | Não precisa |
+| Seu PC → banco no Render | **Externa** (`postgresql://...@host-external.render.com/...`) | `?sslmode=require` |
+
+Use a URL **interna** no `DATABASE_URL` do web service para máxima performance (tráfego na rede interna do Render).
+
+### Como trocar de banco depois
+
+1. Crie/configure o novo PostgreSQL
+2. No dashboard do Render: serviço → **Environment** → edite `DATABASE_URL`
+3. O Render redeploya automaticamente — o `loaddata` no build recria as perguntas e opções
+
+> O fixture `dados_formulario.json` contém todo o questionário (categorias, perguntas, opções) e é carregado a cada deploy. Submissões de usuários ficam no banco anterior e não migram automaticamente.
+
 ## Uso
 
 ### Admin
