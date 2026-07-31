@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from .models import Categoria, Pergunta, OpcaoResposta
+from django.db import transaction
+from .models import Categoria, Pergunta, OpcaoResposta, Submissao, Resposta
 
 
 def pagina_inicial(request):
@@ -28,8 +29,57 @@ def processar_submissao_final(request):
             respostas[chave] = request.POST.get(chave)
 
     request.session["respostas_usuario"] = respostas
+    resultado = _calcular_resultado(request)
+    _salvar_submissao(respostas, resultado)
     messages.success(request, "Diagnóstico concluído com sucesso!")
     return redirect("formulario:pagina_final")
+
+
+def _cor_faixa(score):
+    if score <= 30:
+        return "#dc3545"
+    if score <= 80:
+        return "#e0a800"
+    return "#198754"
+
+
+def _salvar_submissao(respostas, resultado):
+    identificacao = {"nome": "", "email": "", "link": ""}
+    for pergunta in Pergunta.objects.exclude(campo_identificacao=""):
+        valor = respostas.get(f"pergunta_{pergunta.id}")
+        if isinstance(valor, str):
+            identificacao[pergunta.campo_identificacao] = valor.strip()
+
+    perguntas_por_ordem = []
+    for cat in Categoria.objects.order_by("ordem"):
+        perguntas_por_ordem.extend(cat.perguntas.order_by("ordem"))
+
+    with transaction.atomic():
+        submissao = Submissao.objects.create(
+            nome_instituicao=identificacao["nome"],
+            email_instituicao=identificacao["email"],
+            link_repositorio=identificacao["link"],
+            score_total=resultado["score_total"],
+            scores_categorias={c["nome"]: c["score"] for c in resultado["categories_resultado"]},
+        )
+
+        numero = 0
+        for pergunta in perguntas_por_ordem:
+            bruta = respostas.get(f"pergunta_{pergunta.id}")
+            if bruta is None or bruta == [] or (isinstance(bruta, str) and not bruta.strip()):
+                continue
+
+            numero += 1
+            resposta = Resposta.objects.create(submissao=submissao, pergunta=pergunta, numero=numero)
+            if pergunta.tipo_pergunta == "texto":
+                resposta.texto_resposta = bruta if isinstance(bruta, str) else ""
+                resposta.save(update_fields=["texto_resposta"])
+            else:
+                ids = bruta if isinstance(bruta, list) else [bruta]
+                opcoes = [o for o in pergunta.opcoes.all() if str(o.id) in ids]
+                resposta.opcoes_selecionadas.set(opcoes)
+
+    return submissao
 
 
 def _calcular_resultado(request):
@@ -121,7 +171,8 @@ def _calcular_resultado(request):
             categories_resultado.append({
                 "nome": cat.nome,
                 "perguntas": perguntas_resultado,
-                "score": score_cat,  # ← novo campo
+                "score": score_cat,
+                "cor": _cor_faixa(score_cat),
             })
 
     score_total = 0
@@ -130,6 +181,7 @@ def _calcular_resultado(request):
 
     return {
         "score_total": score_total,
+        "cor_total": _cor_faixa(score_total),
         "categories_resultado": categories_resultado,
     }
 

@@ -36,6 +36,9 @@ venv\Scripts\activate  # Windows
 # Instale as dependências
 pip install -r requirements.txt
 
+# Configure o banco de dados (copie .env.example para .env e ajuste a URL)
+# DATABASE_URL=postgres://usuario:senha@host:5432/nome_do_banco
+
 # Execute as migrações
 python manage.py migrate
 
@@ -75,7 +78,7 @@ Após submeter o questionário, o sistema calcula a pontuação por categoria e 
 │   ├── urls.py
 │   └── wsgi.py
 ├── formulario/              # Aplicação principal
-│   ├── models.py            # Categoria, Pergunta, OpcaoResposta
+│   ├── models.py            # Categoria, Pergunta, OpcaoResposta, Submissao, Resposta
 │   ├── views.py             # Lógica do questionário e resultados
 │   ├── urls.py              # Rotas da aplicação
 │   ├── admin.py             # Configuração do admin
@@ -89,7 +92,7 @@ Após submeter o questionário, o sistema calcula a pontuação por categoria e 
 
 - [Django](https://www.djangoproject.com/) 6.0+
 - [Bootstrap](https://getbootstrap.com/) 5.3 (via CDN)
-- SQLite (desenvolvimento)
+- PostgreSQL (configurado via `DATABASE_URL` no `.env`)
 
 ## Licença
 

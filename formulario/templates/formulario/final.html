@@ -200,7 +200,7 @@
             </div>
             <h1 class="titulo-sucesso h3 mb-2">Questionário Concluído com Sucesso!</h1>
             <p class="text-secondary fs-6 px-md-5">
-                Suas respostas de avaliação foram processadas. Veja abaixo o seu desempenho geral e o detalhamento por categoria.
+                Sua avaliação do nível de preservação dos dados de pesquisa foi finalizada com sucesso. Com base nas suas respostas, seu score geral é:
             </p>
         </div>
 
@@ -214,7 +214,7 @@
                         stroke-dasharray="345.4"
                         stroke-dashoffset="345.4"/>
                 </svg>
-                <div class="label">{{ score_total }}%</div>
+                <div class="label" style="color: {{ cor_total }};">{{ score_total }}%</div>
             </div>
             <div class="text-muted small">Métricas baseadas em perguntas de Avaliação</div>
         </div>
@@ -222,6 +222,11 @@
         <h2 class="h5 fw-bold text-dark mb-3">
             <i class="bi bi-bar-chart-steps me-2" style="color: #566d27;"></i> Desempenho por Categoria
         </h2>
+
+        <p>
+            O feedback abaixo serve como um guia prático fundamentado na matriz da NDSA, detalhando o nível de maturidade do seu repositório em cinco áreas funcionais. Ele é estratégico para o seu aperfeiçoamento contínuo, pois diagnostica lacunas técnicas e oferece orientações práticas para a evolução institucional.
+            Com essas diretrizes personalizadas, é possível planejar melhorias graduais e garantir a integridade, a autenticidade e o acesso a longo prazo aos dados de pesquisa de sua Instituição.
+        </p>
 
         <div class="accordion mb-5" id="accordionResultados">
             {% for cat in categories_resultado %}
@@ -248,7 +253,7 @@
                                                                 stroke-dasharray="201.1"
                                                                 stroke-dashoffset="201.1"/>
                                                         </svg>
-                                                        <div class="label">{{ cat.score }}%</div>
+                                                        <div class="label" style="color: {{ cat.cor }};">{{ cat.score }}%</div>
                                                     </div>
 
                             {% for p in cat.perguntas %}

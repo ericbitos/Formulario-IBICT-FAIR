@@ -1,11 +1,11 @@
 from django.contrib import admin
-from .models import Categoria, Pergunta, OpcaoResposta
+from .models import Categoria, Pergunta, OpcaoResposta, Submissao, Resposta
 
 
 class OpcaoRespostaInline(admin.TabularInline):
     model = OpcaoResposta
     extra = 1
-    fields = ('texto_opcao', 'pontos', 'feedback')  # Agora inclui o campo de feedback
+    fields = ('texto_opcao', 'ordem', 'pontos', 'feedback')
 
 
 @admin.register(Pergunta)
@@ -19,7 +19,7 @@ class PerguntaAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ("Informações Básicas", {
-            'fields': ('categoria', 'texto_pergunta', 'tipo_pergunta', 'ordem', 'obrigatoria', 'texto_ajuda', 'placeholder')
+            'fields': ('categoria', 'texto_pergunta', 'tipo_pergunta', 'ordem', 'obrigatoria', 'texto_ajuda', 'placeholder', 'campo_identificacao')
         }),
         ("Lógica Condicional (Opcional)", {
             'fields': ('depende_de', 'resposta_gatilho'),
@@ -56,3 +56,33 @@ class OpcaoRespostaAdmin(admin.ModelAdmin):
     list_display = ('texto_opcao', 'pergunta', 'pontos')
     search_fields = ('texto_opcao', 'pergunta__texto_pergunta')
     raw_id_fields = ('pergunta',)
+
+
+class RespostaInline(admin.TabularInline):
+    model = Resposta
+    extra = 0
+    fields = ('numero', 'pergunta', 'texto_resposta', 'opcoes_escolhidas')
+    readonly_fields = ('numero', 'pergunta', 'texto_resposta', 'opcoes_escolhidas')
+    can_delete = False
+    ordering = ('numero',)
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def opcoes_escolhidas(self, obj):
+        return ", ".join(o.texto_opcao for o in obj.opcoes_selecionadas.all())
+    opcoes_escolhidas.short_description = "Opções selecionadas"
+
+
+@admin.register(Submissao)
+class SubmissaoAdmin(admin.ModelAdmin):
+    list_display = ('nome_instituicao', 'email_instituicao', 'score_total', 'criado_em')
+    list_filter = ('criado_em',)
+    search_fields = ('nome_instituicao', 'email_instituicao', 'link_repositorio')
+    readonly_fields = ('nome_instituicao', 'email_instituicao', 'link_repositorio',
+                       'score_total', 'scores_categorias', 'criado_em')
+    inlines = [RespostaInline]
+    ordering = ('-criado_em',)
+
+    def has_add_permission(self, request):
+        return False
