@@ -261,20 +261,30 @@
                                     <p class="texto-pergunta-resultado mb-2">{{ p.texto }}</p>
 
                                     <div class="ps-2 border-start border-2 mt-2" style="border-color: #dee2e6 !important;">
-                                        <p class="mb-1 fs-6">
-                                            <span class="text-muted">Sua resposta:</span>
-                                            <span class="{% if p.foi_maxima %}text-success fw-semibold{% else %}text-danger fw-bold{% endif %}">
-                                                {{ p.resposta_usuario }}
-                                            </span>
-                                        </p>
-
-                                        {% if p.feedbacks %}
-                                            {% for fb in p.feedbacks %}
-                                                <div class="feedback-resposta">
-                                                    <i class="bi bi-chat-left-text-fill me-1"></i> {{ fb|linebreaksbr }}
+                                        {% if p.itens_resposta %}
+                                            {% for item in p.itens_resposta %}
+                                                <div class="mb-3">
+                                                    <p class="mb-1 fs-6">
+                                                        <span class="text-muted">Sua resposta:</span>
+                                                        <span class="{% if p.foi_maxima %}text-success fw-semibold{% else %}text-danger fw-bold{% endif %}">
+                                                            {{ item.texto }}
+                                                        </span>
+                                                    </p>
+                                                    {% if item.feedback %}
+                                                        <div class="feedback-resposta">
+                                                            <i class="bi bi-chat-left-text-fill me-1"></i> {{ item.feedback|linebreaksbr }}
+                                                        </div>
+                                                    {% endif %}
                                                 </div>
                                             {% endfor %}
-                                        {% elif not p.foi_maxima %}
+                                        {% else %}
+                                            <p class="mb-1 fs-6">
+                                                <span class="text-muted">Sua resposta:</span>
+                                                <span class="text-danger fw-bold">Não respondida</span>
+                                            </p>
+                                        {% endif %}
+
+                                        {% if not p.tem_feedback and not p.foi_maxima %}
                                             <p class="mb-0 fs-6 mt-1">
                                                 <span class="text-muted">Resposta recomendada (Maior pontuação):</span>
                                                 <span style="color: #566d27; font-weight: 700;">

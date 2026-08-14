@@ -140,23 +140,17 @@ def _calcular_resultado(request):
             pontos_obtidos_cat += pontos_obtidos
             pontos_maximos_cat += pontos_maximo_pergunta
 
-            if opcoes_selecionadas:
-                resposta_usuario_texto = ", ".join(o.texto_opcao for o in opcoes_selecionadas)
-            else:
-                resposta_usuario_texto = "Não respondida"
-
-            feedbacks = [
-                o.feedback.strip()
+            itens_resposta = [
+                {"texto": o.texto_opcao, "feedback": o.feedback.strip() if o.feedback else ""}
                 for o in opcoes_selecionadas
-                if o.feedback and o.feedback.strip()
             ]
 
             perguntas_resultado.append({
                 "texto": pergunta.texto_pergunta,
-                "resposta_usuario": resposta_usuario_texto,
+                "itens_resposta": itens_resposta,
+                "tem_feedback": any(i["feedback"] for i in itens_resposta),
                 "foi_maxima": bool(opcoes_selecionadas) and pontos_obtidos >= pontos_maximo_pergunta,
                 "resposta_correta": opcao_recomendada.texto_opcao,
-                "feedbacks": feedbacks,
             })
 
         # Score por categoria
