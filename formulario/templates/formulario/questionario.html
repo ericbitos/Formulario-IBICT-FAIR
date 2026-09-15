@@ -302,6 +302,7 @@
                     // Ajusta o título e texto sem apagar a estrutura DOM do modal
                     document.getElementById("modalInformacaoLabel").innerText = "Atenção";
                     document.getElementById("modalTextoAjuda").innerText = "Por favor, responda todas as perguntas obrigatórias antes de avançar.";
+                    document.getElementById("modalTextoAjuda").style.textAlign = "center";
 
                     const meuModal = new bootstrap.Modal(modalElement);
                     meuModal.show();
@@ -413,6 +414,7 @@
                     const modalCorpo = document.getElementById("modalTextoAjuda");
                     if (modalCorpo) {
                         modalCorpo.innerText = textoAjuda;
+                        modalCorpo.style.textAlign = "justify";
                     } else {
                         console.error("Erro: Não encontrei o elemento 'modalTextoAjuda' no HTML.");
                     }
