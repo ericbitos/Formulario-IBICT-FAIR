@@ -36,11 +36,11 @@ venv\Scripts\activate  # Windows
 # Instale as dependências
 pip install -r requirements.txt
 
-# Configure o banco de dados (copie .env.example para .env e ajuste a URL)
-# DATABASE_URL=postgres://usuario:senha@host:5432/nome_do_banco
-
-# Execute as migrações
+# Execute as migrações (cria o banco SQLite db.sqlite3)
 python manage.py migrate
+
+# Carregue o questionário padrão (categorias, perguntas e opções)
+python manage.py loaddata dados_formulario.json
 
 # Crie um superusuário para o admin
 python manage.py createsuperuser
@@ -56,7 +56,6 @@ Acesse [http://localhost:8000](http://localhost:8000) para iniciar o questionár
 ### Pré-requisitos
 
 - Conta no [Render](https://render.com)
-- PostgreSQL no Render (Database → New PostgreSQL) ou externo (Neon, Supabase, etc.)
 
 ### Deploy via Blueprint
 
@@ -66,29 +65,13 @@ Acesse [http://localhost:8000](http://localhost:8000) para iniciar o questionár
 
 | Variável | Descrição |
 |----------|-----------|
-| `DATABASE_URL` | Connection string do PostgreSQL |
 | `DJANGO_SUPERUSER_USERNAME` | Login do admin |
 | `DJANGO_SUPERUSER_EMAIL` | Email do admin |
 | `DJANGO_SUPERUSER_PASSWORD` | Senha do admin |
 
 4. **Apply** — o build roda automaticamente e cria o superusuário
 
-### URL do banco: interna vs externa
-
-| Contexto | URL | SSL |
-|----------|-----|-----|
-| App no Render → banco no Render | **Interna** (`postgresql://...@host-interno/...`) | Não precisa |
-| Seu PC → banco no Render | **Externa** (`postgresql://...@host-external.render.com/...`) | `?sslmode=require` |
-
-Use a URL **interna** no `DATABASE_URL` do web service para máxima performance (tráfego na rede interna do Render).
-
-### Como trocar de banco depois
-
-1. Crie/configure o novo PostgreSQL
-2. No dashboard do Render: serviço → **Environment** → edite `DATABASE_URL`
-3. O Render redeploya automaticamente — o `loaddata` no build recria as perguntas e opções
-
-> O fixture `dados_formulario.json` contém todo o questionário (categorias, perguntas, opções) e é carregado a cada deploy. Submissões de usuários ficam no banco anterior e não migram automaticamente.
+> O projeto usa **SQLite** (`db.sqlite3`), sem banco externo. No Render o arquivo fica no disco efêmero do serviço: ele é criado e populado a cada build pelo `migrate` + `loaddata`, e **dados de submissões são perdidos** sempre que o serviço é redeployado ou reiniciado, voltando a `dados_formulario.json`.
 
 ## Uso
 
@@ -131,7 +114,7 @@ Após submeter o questionário, o sistema calcula a pontuação por categoria e 
 
 - [Django](https://www.djangoproject.com/) 6.0+
 - [Bootstrap](https://getbootstrap.com/) 5.3 (via CDN)
-- PostgreSQL (configurado via `DATABASE_URL` no `.env`)
+- SQLite3 (banco padrão do Django, arquivo local `db.sqlite3`)
 
 ## Licença
 
